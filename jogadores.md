@@ -137,13 +137,13 @@ Se deixar o **OVR** em branco, ele é calculado pela média dos 6 atributos.
 ## Tony
 - Nick na carta: macucci
 - Função: Rifler
-- MIR: 92
-- UTL: 91
-- CLU: 93
-- ENT: 89
-- IQ: 92
-- COM: 94
-- OVR: 92
+- MIR: 95
+- UTL: 92
+- CLU: 96
+- ENT: 91
+- IQ: 95
+- COM: 95
+- OVR: 94
 - Arma favorita: AK-47
 - Carta: normal
 
