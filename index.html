@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draft Mix CS2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#12151a);--panel:light-dark(#ffffff,#1b2028);--line:light-dark(#d5d9e0,#2c333e);--ink:light-dark(#141820,#e9ecf1);--mute:light-dark(#5b6472,#8d97a6);--ct:light-dark(#2f6fb8,#5ea2ec);--t:light-dark(#b07b10,#e6b23a);--ctbg:light-dark(#e3eefb,#16273d);--tbg:light-dark(#fbf1dc,#33280f);--live:#e5483b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Saira Condensed",Saira,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:26px;margin-bottom:12px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header.band{padding-bottom:8px}
+.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);font-size:14px;color:var(--mute)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.live.on{color:var(--ink)}.live.on i{background:var(--live);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+.sub{color:var(--mute);margin:6px 0 0}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.steps span{padding:4px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mute);font-size:14px}
+.steps span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps span.done{color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px)}
+.share{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-left:4px solid var(--ct);padding:12px 16px;background:var(--panel);border-radius:8px;margin-bottom:14px}
+.share code{font-size:15px;overflow-wrap:anywhere;flex:1 1 220px}
+.share .code{font-family:"Saira Condensed";font-weight:800;font-size:26px;letter-spacing:.06em}
+.note{border-left:4px solid var(--mute);padding:12px 16px;background:var(--panel);border-radius:8px;margin-bottom:14px;color:var(--mute)}
+.lobby{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:700px){.lobby{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+label.f{display:flex;align-items:center;gap:10px}
+label.f b{width:24px;color:var(--mute);font-weight:600;text-align:right;flex:none}
+input{flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input:focus,button:focus-visible{outline:3px solid var(--ct);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+button{font:inherit;font-weight:600;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.err{color:#d9473b;min-height:1.5em;margin:8px 0 0;font-size:14px}
+.reel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+@media(max-width:600px){.reel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chip{padding:12px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:center;font-weight:600;overflow-wrap:anywhere;transition:background .12s,color .12s}
+.chip.hot{background:var(--ink);color:var(--bg)}
+.chip.capA{background:var(--ct);color:#fff;border-color:var(--ct)}
+.chip.capB{background:var(--t);color:#16120a;border-color:var(--t)}
+.coinwrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.coin{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-family:"Saira Condensed";font-weight:800;font-size:20px;text-align:center;padding:10px;background:var(--line);color:var(--ink);flex:none;overflow-wrap:anywhere;line-height:1.1}
+.coin.A{background:var(--ct);color:#fff}.coin.B{background:var(--t);color:#16120a}
+.coin.spin{animation:flip .18s linear infinite}
+@keyframes flip{50%{transform:scaleX(.08)}}
+.draft{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:820px){.draft{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pool{grid-column:1/-1;order:-1}}
+@media(max-width:480px){.draft{grid-template-columns:minmax(0,1fr)}}
+.team{border-radius:14px;padding:14px;border:2px solid transparent}
+.team.A{background:var(--ctbg)}.team.B{background:var(--tbg)}
+.team.turn.A{border-color:var(--ct)}.team.turn.B{border-color:var(--t)}
+.team h3{margin:0 0 4px;font-family:"Saira Condensed";font-size:22px;overflow-wrap:anywhere}
+.team.A h3{color:var(--ct)}.team.B h3{color:var(--t)}
+.team small{color:var(--mute);display:block;margin-bottom:10px;min-height:1.4em}
+.slot{padding:10px 12px;border-radius:9px;margin-bottom:6px;background:var(--panel);border:1px solid var(--line);font-weight:600;display:flex;gap:8px;overflow-wrap:anywhere}
+.slot i{font-style:normal;color:var(--mute);font-weight:400;flex:none}
+.slot.empty{border-style:dashed;background:transparent;color:var(--mute);font-weight:400}
+.slot.new{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.9);opacity:0}}
+.turnbar{text-align:center;padding:12px;border-radius:10px;margin-bottom:12px;font-weight:600}
+.turnbar.A{background:var(--ct);color:#fff}.turnbar.B{background:var(--t);color:#16120a}
+.turnbar.end{background:var(--ink);color:var(--bg)}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pick{text-align:left;padding:14px;overflow-wrap:anywhere}
+.pick:hover:not(:disabled){border-color:var(--ink)}
+.pick:disabled{opacity:1;cursor:default}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;margin:12px 0 0}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.coin.spin,.live.on i,.slot.new{animation:none}.chip{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top"><h1>Draft do mix 5x5</h1><span class="live" id="live"><i></i><span id="liveTxt">Offline</span></span></div>
+  <p class="sub">O anfitrião cria a sala e manda o link. Todo mundo acompanha o sorteio e os picks ao vivo.</p>
+  <div class="steps" id="steps"><span>1 · Jogadores</span><span>2 · Capitães</span><span>3 · Primeira escolha</span><span>4 · Draft</span></div>
+</header>
+
+<main class="band" style="padding-top:12px">
+  <div class="share" id="share" hidden>
+    <span>Sala <span class="code" id="codeTxt"></span></span>
+    <code id="linkTxt"></code>
+    <button id="copyLink">Copiar link</button>
+    <span class="hint" id="viewers" style="margin:0"></span>
+  </div>
+  <p class="note" id="note" hidden></p>
+
+  <section id="lobby" class="lobby">
+    <div class="card">
+      <h2>Criar sala</h2>
+      <p class="hint" style="margin-top:0">Você vira o anfitrião: faz os sorteios e marca os picks. Deixe esta aba aberta até o draft acabar.</p>
+      <div class="row"><button class="go" id="create">Criar sala</button></div>
+    </div>
+    <div class="card">
+      <h2>Entrar numa sala</h2>
+      <label class="f"><input id="joinCode" placeholder="Código da sala" autocomplete="off" maxlength="8" style="text-transform:uppercase"></label>
+      <p class="err" id="joinErr"></p>
+      <div class="row" style="margin-top:6px"><button class="go" id="join">Entrar</button></div>
+    </div>
+  </section>
+
+  <section class="card" id="s0" hidden><h2 id="waitTitle">Conectando…</h2><p class="hint" id="waitMsg"></p></section>
+
+  <section class="card" id="s1" hidden>
+    <h2>Quem vai jogar</h2>
+    <div id="edit">
+      <div class="grid" id="fields"></div>
+      <p class="err" id="err1"></p>
+      <div class="row"><button class="go" id="toCaps">Sortear capitães</button></div>
+    </div>
+    <div id="wait" hidden>
+      <div class="names" id="wnames"></div>
+      <p class="hint">Aguardando o anfitrião sortear os capitães.</p>
+    </div>
+  </section>
+
+  <section class="card" id="s2" hidden>
+    <h2>Sorteio dos capitães</h2>
+    <div class="reel" id="reel"></div>
+    <p class="hint" id="capMsg"></p>
+    <div class="row host">
+      <button class="go" id="toCoin">Sortear quem escolhe primeiro</button>
+      <button id="reCaps">Sortear de novo</button>
+      <button id="back1">Editar nomes</button>
+    </div>
+  </section>
+
+  <section class="card" id="s3" hidden>
+    <h2>Quem escolhe primeiro</h2>
+    <div class="coinwrap"><div class="coin" id="coin">?</div><p class="hint" id="coinMsg" style="margin:0"></p></div>
+    <div class="row host">
+      <button class="go" id="toDraft">Começar o draft</button>
+      <button id="reCoin">Jogar de novo</button>
+    </div>
+  </section>
+
+  <section id="s4" hidden>
+    <div class="draft">
+      <div class="team A" id="tA"></div>
+      <div class="card pool">
+        <div class="turnbar" id="turn"></div>
+        <div class="pgrid" id="pgrid"></div>
+        <p class="hint" id="pickHint"></p>
+        <div class="row host">
+          <button id="undo">Desfazer pick</button>
+          <button id="restart">Novo draft</button>
+        </div>
+        <div id="final" hidden>
+          <pre id="out"></pre>
+          <div class="row"><button class="go" id="copy">Copiar times</button><span class="hint" id="copied" style="margin:0"></span></div>
+        </div>
+      </div>
+      <div class="team B" id="tB"></div>
+    </div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DEF = ['Arthur','Eric','Ricardo','Gb','Pepao','Goat','Kayky','Rena','Vinicin','Tony'];
+const PREFIX = 'cs2mix-omedeiroz-';
+const HOST_KEY = 'draftmix-host';
+
+let isHost = false, code = '', peer = null, conns = new Set(), conn = null;
+let S = null, firstState = true, seenRoll = null, seenCoin = null, chain = Promise.resolve(), lastPicks = 0;
+
+const store = {
+  get() { try { return JSON.parse(sessionStorage.getItem(HOST_KEY) || 'null'); } catch (e) { return null; } },
+  set(v) { try { sessionStorage.setItem(HOST_KEY, JSON.stringify(v)); } catch (e) {} }
+};
+
+$('fields').innerHTML = DEF.map((n, i) =>
+  `<label class="f"><b>${i + 1}</b><input id="p${i}" autocomplete="off" maxlength="24"></label>`).join('');
+DEF.forEach((n, i) => $('p' + i).value = n);
+$('fields').addEventListener('paste', e => {
+  const lines = (e.clipboardData || window.clipboardData).getData('text').split(/\r?\n|,|;/).map(s => s.trim()).filter(Boolean);
+  if (lines.length < 2) return;
+  e.preventDefault();
+  const start = +e.target.id.slice(1) || 0;
+  lines.slice(0, 10 - start).forEach((n, k) => $('p' + (start + k)).value = n);
+});
+
+function show(n) {
+  $('lobby').hidden = n !== 'lobby';
+  for (let i = 0; i <= 4; i++) $('s' + i).hidden = i !== n;
+  $('steps').hidden = n === 'lobby';
+  [...$('steps').children].forEach((s, i) => { s.className = i + 1 === n ? 'on' : i + 1 < n ? 'done' : ''; });
+  document.querySelectorAll('.host').forEach(h => h.hidden = !isHost);
+}
+function setLive(on, txt) { $('live').className = 'live' + (on ? ' on' : ''); $('liveTxt').textContent = txt; }
+function waiting(title, msg) { show(0); $('waitTitle').textContent = title; $('waitMsg').textContent = msg || ''; }
+function note(txt) { $('note').hidden = !txt; $('note').textContent = txt || ''; }
+
+const turnOf = (s, i) => (i % 2 === 0) === (s.first === 'A') ? 'A' : 'B';
+const capOf = (s, side) => side === 'A' ? s.capA : s.capB;
+const teamOf = (s, side) => [capOf(s, side), ...(s.picks || []).filter(p => p.s === side).map(p => p.n)];
+
+/* ---------- validação do estado recebido ---------- */
+function clean(s) {
+  if (!s || typeof s !== 'object') return null;
+  const str = v => typeof v === 'string' ? v.slice(0, 24) : '';
+  const names = Array.isArray(s.names) ? s.names.slice(0, 10).map(str) : DEF;
+  if (names.length !== 10) return null;
+  const phase = ['setup', 'caps', 'coin', 'draft'].includes(s.phase) ? s.phase : 'setup';
+  const picks = Array.isArray(s.picks) ? s.picks.slice(0, 8).map(p => ({n: str(p && p.n), s: p && p.s === 'B' ? 'B' : 'A'})) : [];
+  return {phase, names, capA: str(s.capA), capB: str(s.capB), first: s.first === 'B' ? 'B' : 'A',
+    rollId: str(s.rollId), coinId: str(s.coinId), picks};
+}
+
+/* ---------- render ---------- */
+function render(s) {
+  if (s.phase === 'setup') {
+    show(1);
+    $('edit').hidden = !isHost; $('wait').hidden = isHost;
+    $('wnames').innerHTML = s.names.map(n => `<span class="chip">${esc(n)}</span>`).join('');
+    return;
+  }
+  if (s.phase === 'caps') { show(2); drawReel(s); capText(s); }
+  if (s.phase === 'coin') { show(3); coinFinal(s); }
+  if (s.phase === 'draft') { show(4); renderDraft(s); }
+}
+function drawReel(s, plain) {
+  $('reel').innerHTML = s.names.map((n, i) => `<div class="chip" id="c${i}">${esc(n)}</div>`).join('');
+  if (plain) return;
+  s.names.forEach((n, i) => {
+    if (n === s.capA) $('c' + i).classList.add('capA');
+    if (n === s.capB) $('c' + i).classList.add('capB');
+  });
+}
+function capText(s) {
+  $('capMsg').innerHTML = `Capitães: <b style="color:var(--ct)">${esc(s.capA)}</b> e <b style="color:var(--t)">${esc(s.capB)}</b>.`;
+}
+function coinFinal(s) {
+  const c = $('coin');
+  c.className = 'coin ' + s.first; c.textContent = capOf(s, s.first);
+  $('coinMsg').innerHTML = `<b>${esc(capOf(s, s.first))}</b> escolhe primeiro.`;
+}
+const lockHost = on => document.querySelectorAll('.host button').forEach(b => b.disabled = on);
+
+async function animateCaps(s) {
+  show(2); drawReel(s, true);
+  $('capMsg').textContent = 'Sorteando…';
+  lockHost(true);
+  const chips = s.names.map((_, i) => $('c' + i));
+  const a = s.names.indexOf(s.capA), b = s.names.indexOf(s.capB);
+  for (const [target, cls] of [[a, 'capA'], [b, 'capB']]) {
+    if (!reduce) {
+      let pos = rnd(10);
+      const steps = 18 + rnd(6);
+      for (let k = 0; k < steps; k++) {
+        chips.forEach(c => c.classList.remove('hot'));
+        do { pos = (pos + 1) % 10; } while (pos === a && cls === 'capB');
+        chips[pos].classList.add('hot');
+        await sleep(50 + k * 9);
+      }
+      chips.forEach(c => c.classList.remove('hot'));
+    }
+    if (chips[target]) chips[target].classList.add(cls);
+    await sleep(300);
+  }
+  capText(s); lockHost(false);
+}
+async function animateCoin(s) {
+  show(3);
+  const c = $('coin');
+  $('coinMsg').textContent = 'Jogando a moeda…';
+  lockHost(true);
+  if (!reduce) for (let k = 0; k < 14; k++) {
+    const side = k % 2 ? 'B' : 'A';
+    c.className = 'coin spin ' + side; c.textContent = capOf(s, side);
+    await sleep(110);
+  }
+  coinFinal(s); lockHost(false);
+}
+
+function renderDraft(s) {
+  const picks = s.picks;
+  const done = picks.length >= 8;
+  const fresh = picks.length > lastPicks ? picks[picks.length - 1].n : null;
+  lastPicks = picks.length;
+  for (const side of ['A', 'B']) {
+    const mine = teamOf(s, side);
+    const now = !done && turnOf(s, picks.length) === side;
+    const el = $('t' + side);
+    el.className = 'team ' + side + (now ? ' turn' : '');
+    let h = `<h3>Time ${esc(capOf(s, side))}</h3><small>${now ? 'Escolhendo agora' : side === s.first ? 'Escolhe primeiro' : 'Escolhe segundo'}</small>`;
+    for (let i = 0; i < 5; i++) h += mine[i]
+      ? `<div class="slot${mine[i] === fresh ? ' new' : ''}"><i>${i === 0 ? 'Cap' : i + 1}</i>${esc(mine[i])}</div>`
+      : `<div class="slot empty"><i>${i + 1}</i>vaga</div>`;
+    el.innerHTML = h;
+  }
+  const t = $('turn');
+  if (done) { t.className = 'turnbar end'; t.textContent = 'Times fechados. GLHF!'; }
+  else {
+    const side = turnOf(s, picks.length);
+    t.className = 'turnbar ' + side;
+    t.textContent = `Vez de ${capOf(s, side)} · pick ${picks.length + 1} de 8`;
+  }
+  const taken = new Set(picks.map(p => p.n));
+  $('pgrid').innerHTML = s.names.filter(n => n !== s.capA && n !== s.capB && !taken.has(n))
+    .map(n => `<button class="pick" data-n="${esc(n)}"${isHost ? '' : ' disabled'}>${esc(n)}</button>`).join('');
+  $('pickHint').textContent = done ? '' : isHost ? 'Clique no jogador que o capitão da vez escolheu.' : 'O pick aparece aqui assim que o anfitrião marcar.';
+  $('undo').disabled = !picks.length;
+  $('final').hidden = !done;
+  if (done) {
+    const fmt = side => `Time ${capOf(s, side)}\n` + teamOf(s, side).map((n, i) => `${i ? '• ' : '★ '}${n}`).join('\n');
+    $('out').textContent = `${fmt('A')}\n\n${fmt('B')}`;
+  }
+}
+
+function onState(s) {
+  S = s;
+  chain = chain.then(async () => {
+    if (s !== S) return;
+    if (firstState) { firstState = false; seenRoll = s.rollId; seenCoin = s.coinId; lastPicks = s.picks.length; render(s); return; }
+    if (s.phase === 'caps' && s.rollId !== seenRoll) { seenRoll = s.rollId; await animateCaps(s); }
+    else if (s.phase === 'coin' && s.coinId !== seenCoin) { seenCoin = s.coinId; await animateCoin(s); }
+    if (s === S) render(s);
+  });
+}
+
+/* ---------- anfitrião ---------- */
+function broadcast() { for (const c of conns) if (c.open) c.send({t: 'state', s: S}); }
+function setState(next) {
+  const s = clean(next);
+  store.set({code, state: s});
+  onState(s);
+  broadcast();
+}
+function viewersTxt() { const n = [...conns].filter(c => c.open).length; $('viewers').textContent = n === 1 ? '1 pessoa assistindo' : `${n} pessoas assistindo`; }
+
+function newCode() {
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  return Array.from({length: 5}, () => A[rnd(A.length)]).join('');
+}
+
+function startHost(c, state) {
+  isHost = true; code = c;
+  history.replaceState(null, '', '#' + code);
+  const link = location.href.split('#')[0] + '#' + code;
+  $('share').hidden = false; $('codeTxt').textContent = code; $('linkTxt').textContent = link;
+  viewersTxt();
+  store.set({code, state});
+  onState(state);
+  setLive(false, 'Abrindo sala…');
+  openHostPeer(0);
+}
+function openHostPeer(tries) {
+  if (peer) try { peer.destroy(); } catch (e) {}
+  peer = new Peer(PREFIX + code);
+  peer.on('open', () => { setLive(true, 'Ao vivo'); note(''); });
+  peer.on('connection', c => {
+    c.on('open', () => { conns.add(c); c.send({t: 'state', s: S}); viewersTxt(); });
+    c.on('close', () => { conns.delete(c); viewersTxt(); });
+    c.on('error', () => { conns.delete(c); viewersTxt(); });
+  });
+  peer.on('disconnected', () => { setLive(false, 'Reconectando…'); setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 2000); });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id') {
+      setLive(false, 'Reabrindo sala…');
+      note(tries > 6 ? 'A sala ainda está presa no servidor. Espere um pouco ou crie uma sala nova.' : '');
+      setTimeout(() => openHostPeer(tries + 1), 4000);
+    } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) {
+      setLive(false, 'Reconectando…');
+      setTimeout(() => openHostPeer(tries + 1), 4000);
+    }
+  });
+}
+
+$('copyLink').onclick = async () => {
+  try { await navigator.clipboard.writeText($('linkTxt').textContent); $('copyLink').textContent = 'Copiado!'; }
+  catch (e) { $('copyLink').textContent = 'Selecione o link'; }
+  setTimeout(() => $('copyLink').textContent = 'Copiar link', 2000);
+};
+
+function rollCaps(names) {
+  const a = rnd(10); let b = rnd(9); if (b >= a) b++;
+  return {phase: 'caps', names, capA: names[a], capB: names[b], rollId: Date.now() + '-' + rnd(1e6), picks: []};
+}
+$('toCaps').onclick = () => {
+  const list = DEF.map((_, i) => $('p' + i).value.trim());
+  if (list.some(n => !n)) { $('err1').textContent = 'Preencha os 10 nomes.'; return; }
+  if (new Set(list.map(n => n.toLowerCase())).size !== 10) { $('err1').textContent = 'Tem nome repetido. Diferencie (ex.: “Lucas” e “Lucas B”).'; return; }
+  $('err1').textContent = '';
+  setState(rollCaps(list));
+};
+$('reCaps').onclick = () => setState(rollCaps(S.names));
+$('back1').onclick = () => { S.names.forEach((n, i) => $('p' + i).value = n); setState({phase: 'setup', names: S.names}); };
+const flip = () => setState({...S, phase: 'coin', first: rnd(2) ? 'A' : 'B', coinId: Date.now() + '-' + rnd(1e6), picks: []});
+$('toCoin').onclick = flip; $('reCoin').onclick = flip;
+$('toDraft').onclick = () => setState({...S, phase: 'draft', picks: []});
+$('pgrid').addEventListener('click', e => {
+  const b = e.target.closest('.pick');
+  if (!b || !isHost || S.picks.length >= 8 || S.picks.some(p => p.n === b.dataset.n)) return;
+  setState({...S, picks: [...S.picks, {n: b.dataset.n, s: turnOf(S, S.picks.length)}]});
+});
+$('undo').onclick = () => setState({...S, picks: S.picks.slice(0, -1)});
+$('restart').onclick = () => { S.names.forEach((n, i) => $('p' + i).value = n); setState({phase: 'setup', names: S.names}); };
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('out').textContent); $('copied').textContent = 'Copiado!'; }
+  catch (e) { $('copied').textContent = 'Não deu para copiar; selecione o texto acima.'; }
+};
+
+/* ---------- espectador ---------- */
+function startViewer(c) {
+  isHost = false; code = c;
+  history.replaceState(null, '', '#' + code);
+  waiting('Entrando na sala ' + code + '…', 'Conectando ao anfitrião.');
+  setLive(false, 'Conectando…');
+  peer = new Peer();
+  peer.on('open', connectHost);
+  peer.on('disconnected', () => setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 2000));
+  peer.on('error', e => {
+    if (e.type === 'peer-unavailable') {
+      setLive(false, 'Anfitrião offline');
+      if (!S) waiting('Sala ' + code + ' não encontrada', 'Confira o código ou peça para o anfitrião abrir a sala. Tentando de novo…');
+      else note('Perdemos o anfitrião. Tentando reconectar…');
+      retry(4000);
+    }
+  });
+}
+let retryT = null;
+function retry(ms) { clearTimeout(retryT); retryT = setTimeout(connectHost, ms); }
+function connectHost() {
+  clearTimeout(retryT);
+  if (conn) { conn.removeAllListeners && conn.removeAllListeners(); }
+  if (conn) try { conn.close(); } catch (e) {}
+  conn = peer.connect(PREFIX + code, {reliable: true});
+  conn.on('open', () => { setLive(true, 'Ao vivo'); note('Você está assistindo. Os capitães falam o pick na call e o anfitrião marca.'); });
+  conn.on('data', m => { if (m && m.t === 'state') { const s = clean(m.s); if (s) onState(s); } });
+  conn.on('close', () => { setLive(false, 'Reconectando…'); retry(3000); });
+}
+
+$('join').onclick = () => {
+  const c = $('joinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (c.length < 4) { $('joinErr').textContent = 'Digite o código que o anfitrião mandou.'; return; }
+  startViewer(c);
+};
+$('joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('join').click(); });
+$('create').onclick = () => startHost(newCode(), clean({phase: 'setup', names: DEF}));
+
+/* ---------- início ---------- */
+if (typeof Peer === 'undefined') {
+  waiting('Não foi possível carregar', 'A biblioteca de conexão não carregou. Recarregue a página.');
+} else {
+  const hash = location.hash.slice(1).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const saved = store.get();
+  if (saved && saved.code && (!hash || hash === saved.code)) startHost(saved.code, clean(saved.state) || clean({phase: 'setup', names: DEF}));
+  else if (hash) startViewer(hash);
+  else show('lobby');
+}
+}
+</script>
+</body>
+</html>
