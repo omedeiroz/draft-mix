@@ -16,6 +16,7 @@ h1{font-size:clamp(34px,6vw,52px)}h2{font-size:26px;margin-bottom:12px}
 header.band{padding-bottom:8px}
 .top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .live{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);font-size:14px;color:var(--mute)}
+.live.test{border-color:var(--t);color:var(--t);font-weight:600}
 .live i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
 .live.on{color:var(--ink)}.live.on i{background:var(--live);animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.3}}
@@ -88,7 +89,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radiu
 .dot.on{background:#2fb36b}
 .chip .dot{margin-right:6px}
 .maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:4px}
-.map{position:relative;min-height:96px;border-radius:12px;padding:14px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;color:#fff;border:2px solid transparent;background:var(--g);overflow:hidden}
+.map{position:relative;min-height:110px;border-radius:12px;padding:14px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;color:#fff;border:2px solid transparent;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.72)),var(--img) center/cover no-repeat,var(--g);overflow:hidden}
 .map b{font-family:"Saira Condensed";font-size:24px;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.4)}
 .map span{font-size:13px;font-weight:600;opacity:.95}
 .map:hover:not(:disabled){border-color:var(--ink)}
@@ -96,7 +97,8 @@ select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radiu
 .map.ban{filter:grayscale(1) brightness(.55)}
 .map.ban b{text-decoration:line-through}
 .map.banA{box-shadow:inset 0 -5px 0 var(--ct)}.map.banB{box-shadow:inset 0 -5px 0 var(--t)}
-.map.win{border-color:var(--ink);grid-column:1/-1;min-height:140px}
+.series{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.map.win{border-color:var(--ink);min-height:150px}
 .map.win b{font-size:40px}
 .map.new{animation:pop .5s ease-out}
 .sideb.ct{background:var(--ct);color:#fff;border-color:var(--ct)}.sideb.tr{background:var(--t);color:#16120a;border-color:var(--t)}
@@ -106,7 +108,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radiu
 </head>
 <body>
 <header class="band">
-  <div class="top"><h1>Draft do mix 5x5</h1><span class="live" id="live"><i></i><span id="liveTxt">Offline</span></span></div>
+  <div class="top"><h1>Draft do mix 5x5</h1><span class="live test" id="testBadge" hidden>Modo teste</span><span class="live" id="live"><i></i><span id="liveTxt">Offline</span></span></div>
   <p class="sub">O anfitrião cria a sala e manda um link para cada jogador. Os capitães sorteados escolhem pelo próprio link; o resto assiste ao vivo.</p>
   <div class="steps" id="steps"><span>1 · Jogadores</span><span>2 · Capitães</span><span>3 · Primeira escolha</span><span>4 · Draft</span><span>5 · Mapa</span></div>
 </header>
@@ -117,6 +119,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radiu
     <span class="hint" id="viewers" style="margin:0;flex:1 1 200px"></span>
     <label class="hint" style="margin:0;display:flex;gap:8px;align-items:center">Você é
       <select id="meSel"></select></label>
+    <label class="hint" style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="testChk" style="flex:none;width:20px;min-height:20px"> Modo teste</label>
     <button id="toggleLinks">Links dos jogadores</button>
   </div>
   <section class="card" id="links" hidden style="margin-bottom:14px">
@@ -148,6 +151,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radiu
     <h2>Quem vai jogar</h2>
     <div id="edit">
       <div class="grid" id="fields"></div>
+      <p class="hint" id="gate"></p>
       <p class="err" id="err1"></p>
       <div class="row"><button class="go" id="toCaps">Sortear capitães</button><button id="saveNames">Salvar nomes e ver links</button></div>
     </div>
@@ -205,7 +209,6 @@ select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radiu
         <div class="row" id="sideBtns">
           <button class="sideb ct" data-v="CT">Começar de CT</button>
           <button class="sideb tr" data-v="TR">Começar de TR</button>
-          <button class="sideb" data-v="faca">Decidir na faca</button>
         </div>
       </div>
       <p class="hint" id="vetoHint"></p>
@@ -234,13 +237,13 @@ const DEF = ['Arthur','Eric','Ricardo','Gb','Pepao','Goat','Kayky','Rena','Vinic
 const PREFIX = 'cs2mix-omedeiroz-';
 const HOST_KEY = 'draftmix-host';
 const MAPS = [
-  {m: 'Ancient', g: 'linear-gradient(135deg,#2f6b4f,#a7844a)'},
-  {m: 'Anubis', g: 'linear-gradient(135deg,#c79a4b,#3f7f8c)'},
-  {m: 'Cache', g: 'linear-gradient(135deg,#6f7b56,#3a4a5c)'},
-  {m: 'Dust II', g: 'linear-gradient(135deg,#d2a565,#8a5a2b)'},
-  {m: 'Inferno', g: 'linear-gradient(135deg,#b4563a,#6b4a3a)'},
-  {m: 'Mirage', g: 'linear-gradient(135deg,#d9b06c,#5b7fa6)'},
-  {m: 'Nuke', g: 'linear-gradient(135deg,#4f6f8f,#2b3a4a)'}
+  {m: 'Ancient', f: 'ancient', g: 'linear-gradient(135deg,#2f6b4f,#a7844a)'},
+  {m: 'Anubis', f: 'anubis', g: 'linear-gradient(135deg,#c79a4b,#3f7f8c)'},
+  {m: 'Cache', f: 'cache', g: 'linear-gradient(135deg,#6f7b56,#3a4a5c)'},
+  {m: 'Dust II', f: 'dust2', g: 'linear-gradient(135deg,#d2a565,#8a5a2b)'},
+  {m: 'Inferno', f: 'inferno', g: 'linear-gradient(135deg,#b4563a,#6b4a3a)'},
+  {m: 'Mirage', f: 'mirage', g: 'linear-gradient(135deg,#d9b06c,#5b7fa6)'},
+  {m: 'Nuke', f: 'nuke', g: 'linear-gradient(135deg,#4f6f8f,#2b3a4a)'}
 ];
 const MAPNAMES = MAPS.map(x => x.m);
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -281,13 +284,29 @@ function waiting(title, msg) { show(0); $('waitTitle').textContent = title; $('w
 function note(txt) { $('note').hidden = !txt; $('note').textContent = txt || ''; }
 
 const turnOf = (s, i) => (i % 2 === 0) === (s.first === 'A') ? 'A' : 'B';
-/* Voteban Bo1: começa banindo quem escolheu jogador por segundo; alternam até sobrar 1 mapa.
-   Quem NÃO fez o último ban escolhe o lado inicial (ou manda pra faca). */
+/* Voteban MD3 (7 mapas). X = quem escolheu jogador por segundo, Y = o outro.
+   X bane, Y bane, X escolhe o mapa 1 e Y escolhe o lado nele,
+   Y escolhe o mapa 2 e X escolhe o lado nele, X bane, Y bane; o que sobrar é o decisivo (lados na faca). */
 const other = x => x === 'A' ? 'B' : 'A';
-const vetoTurn = (s, i) => i % 2 === 0 ? other(s.first) : s.first;
-const vetoDone = s => s.bans.length >= MAPS.length - 1;
-const sideChooser = s => other(vetoTurn(s, MAPS.length - 2));
-const finalMap = s => MAPNAMES.find(m => !s.bans.some(b => b.m === m));
+function steps(s) {
+  const X = other(s.first), Y = s.first;
+  return [{k: 'ban', t: X}, {k: 'ban', t: Y}, {k: 'pick', t: X}, {k: 'side', t: Y}, {k: 'pick', t: Y}, {k: 'side', t: X}, {k: 'ban', t: X}, {k: 'ban', t: Y}];
+}
+const curStep = s => steps(s)[s.veto.length] || null;
+const vetoDone = s => s.veto.length >= 8;
+const usedMaps = s => new Set(s.veto.filter(v => v.m).map(v => v.k === 'side' ? null : v.m).filter(Boolean));
+const decider = s => vetoDone(s) ? MAPNAMES.find(m => !usedMaps(s).has(m)) : '';
+const lastPicked = s => { for (let i = s.veto.length - 1; i >= 0; i--) if (s.veto[i].k === 'pick') return s.veto[i].m; return ''; };
+/* lista final: [{m, by, sideTeam, side}] para os 3 mapas */
+function series(s) {
+  const out = [];
+  s.veto.forEach(v => {
+    if (v.k === 'pick') out.push({m: v.m, by: v.s, sideTeam: '', side: ''});
+    if (v.k === 'side' && out.length) { out[out.length - 1].sideTeam = v.s; out[out.length - 1].side = v.v; }
+  });
+  if (vetoDone(s)) out.push({m: decider(s), by: '', sideTeam: '', side: 'faca'});
+  return out;
+}
 const capOf = (s, side) => side === 'A' ? s.capA : s.capB;
 const teamOf = (s, side) => [capOf(s, side), ...(s.picks || []).filter(p => p.s === side).map(p => p.n)];
 const myName = () => !S ? '' : isHost ? S.names[me] : (myIdx >= 0 ? S.names[myIdx] : '');
@@ -300,12 +319,12 @@ function clean(s) {
   const names = Array.isArray(s.names) ? s.names.slice(0, 10).map(str) : DEF.slice();
   if (names.length !== 10) return null;
   const phase = ['setup', 'caps', 'coin', 'draft', 'veto'].includes(s.phase) ? s.phase : 'setup';
-  const bans = Array.isArray(s.bans) ? s.bans.slice(0, MAPS.length - 1).filter(b => b && MAPNAMES.includes(b.m)).map(b => ({m: b.m, s: b.s === 'B' ? 'B' : 'A'})) : [];
-  const side = ['CT', 'TR', 'faca'].includes(s.side) ? s.side : '';
+  const veto = Array.isArray(s.veto) ? s.veto.slice(0, 8).filter(v => v && ['ban', 'pick', 'side'].includes(v.k))
+    .map(v => ({k: v.k, s: v.s === 'B' ? 'B' : 'A', m: MAPNAMES.includes(v.m) ? v.m : '', v: v.v === 'TR' ? 'TR' : 'CT'})) : [];
   const picks = Array.isArray(s.picks) ? s.picks.slice(0, 8).map(p => ({n: str(p && p.n), s: p && p.s === 'B' ? 'B' : 'A'})) : [];
   const online = Array.isArray(s.online) ? s.online.slice(0, 10).map(Boolean) : [];
   return {phase, names, capA: str(s.capA), capB: str(s.capB), first: s.first === 'B' ? 'B' : 'A',
-    rollId: str(s.rollId), coinId: str(s.coinId), picks, online, bans, side};
+    rollId: str(s.rollId), coinId: str(s.coinId), picks, online, veto, test: !!s.test};
 }
 
 /* ---------- quem sou eu ---------- */
@@ -325,7 +344,8 @@ function renderMe() {
   let msg;
   if (S.phase === 'veto') {
     const act = vetoActor(S);
-    msg = !act ? 'Mapa definido. Bom jogo!' : act === side ? (vetoDone(S) ? 'Sua vez: escolha o lado inicial.' : 'Sua vez: bana um mapa.') : 'Aguarde o outro capitão.';
+    const st = curStep(S);
+    msg = !act ? 'Mapas definidos. Bom jogo!' : act === side ? ({ban: 'Sua vez: bana um mapa.', pick: 'Sua vez: escolha um mapa.', side: `Sua vez: escolha o lado em ${lastPicked(S)}.`})[st.k] : 'Aguarde o outro capitão.';
   } else {
     const done = S.picks.length >= 8;
     const now = S.phase === 'draft' && !done && turnOf(S, S.picks.length) === side;
@@ -335,7 +355,20 @@ function renderMe() {
 }
 
 /* ---------- render ---------- */
+function renderGate() {
+  if (!isHost || !S) return;
+  const on = online();
+  const missing = S.names.filter((n, i) => !on[i]);
+  const ok = !missing.length || S.test;
+  $('toCaps').disabled = !ok;
+  $('gate').textContent = !missing.length ? 'Os 10 estão na sala. Pode sortear!'
+    : S.test ? `Modo teste: dá para sortear sem todo mundo (faltam ${missing.length}).`
+    : `Para sortear, os 10 precisam estar com o próprio link aberto. Faltam: ${missing.join(', ')}.`;
+  $('testChk').checked = S.test;
+}
 function render(s) {
+  $('testBadge').hidden = !s.test;
+  renderGate();
   renderMe();
   if (isHost) renderLinks();
   if (s.phase === 'setup') {
@@ -409,54 +442,63 @@ function canAct(s, side) {
   if (!side) return false;
   const cap = capOf(s, side);
   if (myName() === cap) return true;
-  return isHost && !isOnline(s.names.indexOf(cap));
+  return isHost && (s.test || !isOnline(s.names.indexOf(cap)));
 }
 function canPick(s) { return s.picks.length < 8 && canAct(s, turnOf(s, s.picks.length)); }
 /* Qual time age agora no voteban ('' = terminou) */
-function vetoActor(s) {
-  if (!vetoDone(s)) return vetoTurn(s, s.bans.length);
-  return s.side ? '' : sideChooser(s);
-}
+function vetoActor(s) { const st = curStep(s); return st ? st.t : ''; }
 
-let lastBans = 0;
+let lastVeto = 0;
 function renderVeto(s) {
-  const act = vetoActor(s);
+  const st = curStep(s);
+  const act = st ? st.t : '';
   const can = canAct(s, act);
-  const done = vetoDone(s);
-  const fresh = s.bans.length > lastBans ? s.bans[s.bans.length - 1].m : null;
-  lastBans = s.bans.length;
-  const fm = done ? finalMap(s) : '';
+  const mine = can && myName() === capOf(s, act);
+  const fresh = s.veto.length > lastVeto ? s.veto[s.veto.length - 1].m : null;
+  lastVeto = s.veto.length;
+  const ser = series(s);
   const t = $('vturn');
-  if (!act) { t.className = 'turnbar end'; t.textContent = `Mapa: ${fm}`; }
+  if (!act) { t.className = 'turnbar end'; t.textContent = 'MD3 definida: ' + ser.map(x => x.m).join(' · '); }
   else {
     t.className = 'turnbar ' + act;
-    const who = can && myName() === capOf(s, act) ? 'Sua vez' : `Vez de ${capOf(s, act)}`;
-    t.textContent = done ? `${who} · escolher lado inicial` : `${who} · ban ${s.bans.length + 1} de ${MAPS.length - 1}`;
+    const who = mine ? 'Sua vez' : `Vez de ${capOf(s, act)}`;
+    const what = st.k === 'ban' ? 'banir um mapa' : st.k === 'pick' ? `escolher o mapa ${ser.length + 1}` : `escolher o lado em ${lastPicked(s)}`;
+    t.textContent = `${who} · ${what}`;
   }
-  const order = done ? [...MAPS].sort((a, b) => (b.m === fm) - (a.m === fm)) : MAPS;
-  $('maps').innerHTML = order.map(x => {
-    const b = s.bans.find(y => y.m === x.m);
-    const cls = b ? ` ban ban${b.s}` : x.m === fm ? ' win' : '';
-    const label = b ? `Banido por ${esc(capOf(s, b.s))}` : x.m === fm ? 'Mapa do jogo' : can && !done ? 'Clique para banir' : '';
-    return `<button class="map${cls}${x.m === fresh ? ' new' : ''}" data-m="${esc(x.m)}" style="--g:${x.g}"${!b && !done && can ? '' : ' disabled'}><b>${esc(x.m)}</b><span>${label}</span></button>`;
+  const sideOf = (team, v) => `${esc(capOf(s, team))} começa de ${v}`;
+  const card = (x, extra, label) => `<button class="map${extra}${x.m === fresh ? ' new' : ''}" data-m="${esc(x.m)}" style="--g:${x.g};--img:url('img/${x.f}.jpg')"${extra.includes('open') ? '' : ' disabled'}><b>${esc(x.m)}</b><span>${label}</span></button>`;
+  const picked = ser.map(x => x.m);
+  let html = ser.map((x, i) => {
+    const g = MAPS.find(y => y.m === x.m);
+    const lab = x.side === 'faca' ? `Mapa ${i + 1} · decisivo · lados na faca`
+      : `Mapa ${i + 1} · escolha de ${esc(capOf(s, x.by))}` + (x.sideTeam ? ` · ${sideOf(x.sideTeam, x.side)}` : ' · lado a definir');
+    return card(g, ' win', lab);
   }).join('');
-  $('sideBox').hidden = !(done && !s.side);
-  if (done && !s.side) {
-    $('sideMsg').textContent = can && myName() === capOf(s, act) ? 'Você escolhe com que lado seu time começa.' : `${capOf(s, act)} escolhe com que lado o time dele começa.`;
+  if (html) html = `<div class="series">${html}</div>`;
+  html += MAPS.filter(x => !picked.includes(x.m)).map(x => {
+    const b = s.veto.find(v => v.k === 'ban' && v.m === x.m);
+    if (b) return card(x, ` ban ban${b.s}`, `Banido por ${esc(capOf(s, b.s))}`);
+    const open = can && st && st.k !== 'side';
+    return card(x, open ? ' open' : '', open ? (st.k === 'ban' ? 'Clique para banir' : 'Clique para escolher') : '');
+  }).join('');
+  $('maps').innerHTML = html;
+  $('sideBox').hidden = !(st && st.k === 'side');
+  if (st && st.k === 'side') {
+    $('sideMsg').textContent = mine ? `Com que lado seu time começa em ${lastPicked(s)}?` : `${capOf(s, act)} escolhe com que lado o time dele começa em ${lastPicked(s)}.`;
     document.querySelectorAll('.sideb').forEach(b => b.disabled = !can);
   }
   let hint = '';
   if (act && !can) hint = `Aguardando ${capOf(s, act)}.`;
-  else if (act && can && myName() !== capOf(s, act)) hint = `${capOf(s, act)} está offline: você pode agir por ele.`;
+  else if (act && can && !mine) hint = s.test ? `Modo teste: você está agindo por ${capOf(s, act)}.` : `${capOf(s, act)} está offline: você pode agir por ele.`;
   $('vetoHint').textContent = hint;
-  $('vundo').disabled = !s.bans.length;
+  $('vundo').disabled = !s.veto.length;
   $('vfinal').hidden = !!act;
   if (!act) {
-    const ch = sideChooser(s);
-    const sideTxt = s.side === 'faca' ? 'Lados: decididos na faca'
-      : `Time ${capOf(s, ch)} começa de ${s.side}, Time ${capOf(s, other(ch))} começa de ${s.side === 'CT' ? 'TR' : 'CT'}`;
+    const lines = ser.map((x, i) => x.side === 'faca'
+      ? `Mapa ${i + 1}: ${x.m} (decisivo) · lados na faca`
+      : `Mapa ${i + 1}: ${x.m} (escolha do Time ${capOf(s, x.by)}) · Time ${capOf(s, x.sideTeam)} começa de ${x.side}`);
     const team = x => `Time ${capOf(s, x)}: ` + teamOf(s, x).join(', ');
-    $('vout').textContent = `Mapa: ${fm}\n${sideTxt}\n\n${team('A')}\n${team('B')}`;
+    $('vout').textContent = `MD3\n${lines.join('\n')}\n\n${team('A')}\n${team('B')}`;
   }
 }
 
@@ -491,7 +533,7 @@ function renderDraft(s) {
   if (!done) {
     const cap = capOf(s, turnOf(s, picks.length));
     if (can && myName() === cap) hint = 'Clique no jogador que você quer no seu time.';
-    else if (can) hint = `${cap} está offline: você pode marcar o pick por ele.`;
+    else if (can) hint = s.test ? `Modo teste: você está escolhendo por ${cap}.` : `${cap} está offline: você pode marcar o pick por ele.`;
     else hint = `Aguardando ${cap} escolher.`;
   }
   $('pickHint').textContent = hint;
@@ -507,7 +549,7 @@ function onState(s) {
   S = s;
   chain = chain.then(async () => {
     if (s !== S) return;
-    if (firstState) { firstState = false; seenRoll = s.rollId; seenCoin = s.coinId; lastPicks = s.picks.length; lastBans = s.bans.length; render(s); return; }
+    if (firstState) { firstState = false; seenRoll = s.rollId; seenCoin = s.coinId; lastPicks = s.picks.length; lastVeto = s.veto.length; render(s); return; }
     if (s.phase === 'caps' && s.rollId !== seenRoll) { seenRoll = s.rollId; await animateCaps(s); }
     else if (s.phase === 'coin' && s.coinId !== seenCoin) { seenCoin = s.coinId; await animateCoin(s); }
     if (s === S) render(s);
@@ -523,13 +565,13 @@ function online() {
 }
 function broadcast() { for (const c of conns.keys()) if (c.open) c.send({t: 'state', s: S}); }
 function setState(next) {
-  const s = clean({...next, online: online()});
+  const s = clean({...next, test: 'test' in next ? next.test : !!(S && S.test), online: online()});
   onState(s); persist(); broadcast();
 }
 function refreshOnline() {
   if (!S) return;
   const s = clean({...S, online: online()});
-  S = s; persist(); broadcast(); viewersTxt();
+  S = s; persist(); broadcast(); viewersTxt(); renderGate();
   if (['draft', 'setup', 'veto'].includes(S.phase)) render(S); else { renderMe(); renderLinks(); }
 }
 function viewersTxt() {
@@ -560,6 +602,7 @@ $('linkList').addEventListener('click', e => {
 $('copyAll').onclick = () => copyText('Draft do mix 5x5. Cada um abre o SEU link:\n' +
   S.names.map((n, i) => `${n}: ${linkOf(i)}`).join('\n'), $('copyAll'), 'Copiado! Cole no grupo');
 $('toggleLinks').onclick = () => { $('links').hidden = !$('links').hidden; };
+$('testChk').onchange = e => setState({...S, test: e.target.checked});
 $('meSel').onchange = e => { me = +e.target.value; refreshOnline(); };
 
 function startHost(c, state, savedToks, savedMe) {
@@ -608,11 +651,11 @@ function onClientMsg(c, m) {
     c.send({t: 'you', i, bad: typeof m.tok === 'string' && m.tok && i < 0});
     refreshOnline();
   }
-  if ((m.t === 'ban' || m.t === 'side') && S && S.phase === 'veto') {
+  if (m.t === 'veto' && S && S.phase === 'veto') {
     const i = conns.get(c);
     const act = vetoActor(S);
     if (i == null || i < 0 || !act || S.names[i] !== capOf(S, act)) return;
-    if (m.t === 'ban') doBan(m.m); else doSide(m.v);
+    doVeto(m.val);
   }
   if (m.t === 'pick' && S && S.phase === 'draft' && S.picks.length < 8) {
     const i = conns.get(c);
@@ -637,34 +680,37 @@ function readNames() {
   return list;
 }
 $('saveNames').onclick = () => { const l = readNames(); if (l) { setState({phase: 'setup', names: l}); $('links').hidden = false; } };
-$('toCaps').onclick = () => { const l = readNames(); if (l) { $('links').hidden = true; setState(rollCaps(l)); } };
+$('toCaps').onclick = () => { if (!S.test && !online().every(Boolean)) { renderGate(); return; } const l = readNames(); if (l) { $('links').hidden = true; setState(rollCaps(l)); } };
 $('reCaps').onclick = () => setState(rollCaps(S.names));
 $('back1').onclick = () => { S.names.forEach((n, i) => $('p' + i).value = n); setState({phase: 'setup', names: S.names}); };
 const flip = () => setState({...S, phase: 'coin', first: rnd(2) ? 'A' : 'B', coinId: Date.now() + '-' + rnd(1e6), picks: []});
 $('toCoin').onclick = flip; $('reCoin').onclick = flip;
 $('toDraft').onclick = () => setState({...S, phase: 'draft', picks: []});
-function doBan(m) {
-  if (vetoDone(S) || !MAPNAMES.includes(m) || S.bans.some(b => b.m === m)) return;
-  setState({...S, bans: [...S.bans, {m, s: vetoTurn(S, S.bans.length)}]});
-}
-function doSide(v) {
-  if (!vetoDone(S) || S.side || !['CT', 'TR', 'faca'].includes(v)) return;
-  setState({...S, side: v});
-}
-$('toVeto').onclick = () => setState({...S, phase: 'veto', bans: [], side: ''});
-$('vundo').onclick = () => setState(S.side ? {...S, side: ''} : {...S, bans: S.bans.slice(0, -1)});
-$('backDraft').onclick = () => setState({...S, phase: 'draft', bans: [], side: ''});
-$('restart2').onclick = () => { S.names.forEach((n, i) => $('p' + i).value = n); setState({phase: 'setup', names: S.names}); };
-function vetoClick(kind, val) {
-  if (!S || S.phase !== 'veto' || !canAct(S, vetoActor(S))) return;
-  if (isHost) { kind === 'ban' ? doBan(val) : doSide(val); }
-  else if (conn && conn.open) {
-    document.querySelectorAll('.map, .sideb').forEach(x => x.disabled = true);
-    conn.send(kind === 'ban' ? {t: 'ban', m: val} : {t: 'side', v: val});
+function doVeto(val) {
+  const st = curStep(S);
+  if (!st || typeof val !== 'string') return;
+  if (st.k === 'side') {
+    if (!['CT', 'TR'].includes(val)) return;
+    setState({...S, veto: [...S.veto, {k: 'side', s: st.t, m: lastPicked(S), v: val}]});
+  } else {
+    if (!MAPNAMES.includes(val) || usedMaps(S).has(val)) return;
+    setState({...S, veto: [...S.veto, {k: st.k, s: st.t, m: val}]});
   }
 }
-$('maps').addEventListener('click', e => { const b = e.target.closest('.map'); if (b && !b.disabled) vetoClick('ban', b.dataset.m); });
-$('sideBtns').addEventListener('click', e => { const b = e.target.closest('.sideb'); if (b && !b.disabled) vetoClick('side', b.dataset.v); });
+$('toVeto').onclick = () => setState({...S, phase: 'veto', veto: []});
+$('vundo').onclick = () => setState({...S, veto: S.veto.slice(0, -1)});
+$('backDraft').onclick = () => setState({...S, phase: 'draft', veto: []});
+$('restart2').onclick = () => { S.names.forEach((n, i) => $('p' + i).value = n); setState({phase: 'setup', names: S.names, test: S.test}); };
+function vetoClick(val) {
+  if (!S || S.phase !== 'veto' || !canAct(S, vetoActor(S))) return;
+  if (isHost) doVeto(val);
+  else if (conn && conn.open) {
+    document.querySelectorAll('.map, .sideb').forEach(x => x.disabled = true);
+    conn.send({t: 'veto', val});
+  }
+}
+$('maps').addEventListener('click', e => { const b = e.target.closest('.map'); if (b && !b.disabled) vetoClick(b.dataset.m); });
+$('sideBtns').addEventListener('click', e => { const b = e.target.closest('.sideb'); if (b && !b.disabled) vetoClick(b.dataset.v); });
 $('vcopy').onclick = () => copyText($('vout').textContent, $('vcopy'));
 $('undo').onclick = () => setState({...S, picks: S.picks.slice(0, -1)});
 $('restart').onclick = () => { S.names.forEach((n, i) => $('p' + i).value = n); setState({phase: 'setup', names: S.names}); };
