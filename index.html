@@ -199,7 +199,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 16px 32px
 .thead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .tovr{display:flex;flex-direction:column;align-items:center;font:700 11px "Chakra Petch";color:var(--mute);line-height:1}
 .tovr b{font-size:26px;color:var(--ink)}
-.ph-av{background-color:var(--panel2);background-size:210%;background-position:50% 4%;background-repeat:no-repeat}
+.ph-av{background-color:var(--panel2);background-repeat:no-repeat}
 .slot .sn{flex:1}.slot em{font:700 15px "Chakra Petch";font-style:normal;color:var(--t)}
 .lineup{margin-top:16px;display:grid;gap:22px}
 .lteam .thead{margin-bottom:12px}.lteam.A h3{color:var(--ct)}.lteam.B h3{color:var(--t)}
@@ -478,7 +478,9 @@ function fcard(n, size) {
 }
 const teamOvr = names => { const v = names.map(ovrOf).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : '--'; };
 const hue = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
-const av = n => { const c = cardOf(n); return c && c.ph ? `<span class="av ph-av" style="background-image:url(img/players/${keyOf(n)}.webp)"></span>` : `<span class="av" style="--h:${hue(n)}">${esc((n.trim()[0] || '?').toUpperCase())}</span>`; };
+/* enquadramento do rosto no avatar: [tamanho %, posição x %, posição y %], calculado a partir de cada foto */
+const AVPOS = {"arthur": [196, 35.1, 1.1], "eric": [174, 31.7, -2.0], "ricardo": [157, 48.7, -5.4], "gb": [179, 78.8, 1.9], "pepao": [176, 43.8, -0.7], "goat": [182, 44.6, -2.2], "kayky": [209, 50.2, -2.9], "rena": [140, 24.0, -8.2], "vinicin": [166, 52.4, -3.5], "tony": [143, 48.4, -7.4]};
+const av = n => { const c = cardOf(n); const p = AVPOS[keyOf(n)] || [210, 50, 4]; return c && c.ph ? `<span class="av ph-av" style="background-image:url(img/players/${keyOf(n)}.webp);background-size:${p[0]}%;background-position:${p[1]}% ${p[2]}%"></span>` : `<span class="av" style="--h:${hue(n)}">${esc((n.trim()[0] || '?').toUpperCase())}</span>`; };
 const randCode = n => Array.from({length: n}, () => ALPHA[rnd(ALPHA.length)]).join('');
 
 let isHost = false, code = '', peer = null, conn = null;
