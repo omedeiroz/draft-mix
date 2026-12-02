@@ -206,16 +206,65 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 16px 32px
 .lcards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 @media(max-width:600px){.lcards{grid-template-columns:repeat(3,minmax(0,1fr))}.reel{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.fc.special::before{animation:none}}
+/* ---------- navegação ---------- */
+.nav{position:sticky;top:0;z-index:50;background:rgba(10,14,19,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px);display:flex;align-items:center;gap:18px;min-height:60px}
+.logo{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;min-height:44px;font:700 17px "Chakra Petch";color:var(--ink)}
+.logo .lg-cs{background:var(--t);color:#1a1205;padding:3px 7px;border-radius:6px;font-size:14px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{background:none;border:0;border-radius:8px;min-height:40px;padding:8px 14px;color:var(--mute);font-weight:600;white-space:nowrap}
+.tabs button:hover{color:var(--ink);background:var(--panel)}
+.tabs button.on{color:var(--ink);background:var(--panel2);box-shadow:inset 0 -2px 0 var(--t)}
+.nav-r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.room{font:700 15px "Chakra Petch";color:var(--t);letter-spacing:.08em;padding:4px 10px;border:1px solid var(--line2);border-radius:8px}
+@media(max-width:640px){.nav-in{gap:8px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}.logo span:last-child{display:none}.tabs{order:3;width:100%}.tabs button{flex:1}.room{display:none}}
+.hero.compact .hero-in{padding-top:22px;padding-bottom:18px}
+.hero.compact h1{font-size:clamp(28px,4vw,40px);margin:6px 0 0}
+.hero.compact .sub{display:none}
+.hero.compact .steps{margin-top:14px}
+.view{padding-top:28px}
+.vt{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+.vhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chips button{min-height:36px;padding:6px 14px;border-radius:99px;font-size:14px}
+.chips button.on{background:var(--t);color:#1a1205;border-color:var(--t)}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
+.ecard{display:flex;flex-direction:column;align-items:stretch}
+.ecard .rname{gap:6px}.ecard .rname small{color:var(--mute);font-weight:400}
+.legend{margin-top:26px}.legend h3,.rules h3{font-size:20px;margin-bottom:10px}
+.legend dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.legend dt{font:700 14px "Chakra Petch";color:var(--t)}.legend dd{margin:0;color:var(--mute)}
+.rules{list-style:none;padding:0;margin:14px 0 16px;display:grid;gap:12px;counter-reset:r}
+.rules li{counter-increment:r;position:relative;padding-left:72px}
+.rules li::before{content:counter(r);position:absolute;left:22px;top:22px;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--t);color:#1a1205;font:700 16px "Chakra Petch"}
+.rules b{font:700 19px "Chakra Petch"}.rules p{margin:6px 0 0;color:var(--mute)}.rules em{color:var(--ink)}
+.seq{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.seq span{padding:6px 10px;border-radius:8px;background:var(--bg2);border:1px solid var(--line);font-size:14px;font-weight:600}
+.seq span.pk{border-color:var(--t);color:var(--t)}
+.card > h3{font-size:20px;margin-bottom:12px}
+.plain{margin:0;padding-left:18px;color:var(--mute);display:grid;gap:8px}.plain b{color:var(--ink)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.coin.spin,.live.on i,.slot.new,.map.new{animation:none}.chip,.map,button{transition:none}}
 </style>
 
 </head>
 <body>
-<header class="hero">
+<nav class="nav">
+  <div class="nav-in">
+    <button class="logo" data-v="draft" aria-label="Início"><span class="lg-cs">CS2</span><span>MIX 5x5</span></button>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-v="draft" class="on">Draft</button>
+      <button role="tab" data-v="elenco">Elenco</button>
+      <button role="tab" data-v="regras">Regras</button>
+    </div>
+    <div class="nav-r"><span class="room" id="navRoom" hidden></span><span class="live test" id="testBadge" hidden>Teste</span><span class="live" id="live"><i></i><span id="liveTxt">Offline</span></span></div>
+  </div>
+</nav>
+<div id="vDraft">
+<header class="hero" id="hero">
   <div class="hero-bg" aria-hidden="true"><i style="background-image:url(img/mirage.jpg)"></i><i style="background-image:url(img/inferno.jpg)"></i><i style="background-image:url(img/dust2.jpg)"></i><i style="background-image:url(img/nuke.jpg)"></i><i style="background-image:url(img/ancient.jpg)"></i><i style="background-image:url(img/anubis.jpg)"></i><i style="background-image:url(img/cache.jpg)"></i></div>
   <div class="band hero-in">
-    <div class="top"><span class="brand">CS2 · MIX 5x5</span><span class="live test" id="testBadge" hidden>Modo teste</span><span class="live" id="live"><i></i><span id="liveTxt">Offline</span></span></div>
+    <div class="top"><span class="brand">Draft ao vivo</span></div>
     <h1>Draft do <em>mix</em></h1>
     <p class="sub">Capitães sorteados, picks alternados e voteban MD3, tudo ao vivo. Cada jogador entra pelo próprio link.</p>
     <div class="steps" id="steps"><span><b>Jogadores</b></span><span><b>Capitães</b></span><span><b>Primeira escolha</b></span><span><b>Draft</b></span><span><b>Mapas</b></span></div>
@@ -335,6 +384,43 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 16px 32px
     </div>
   </section>
 </main>
+</div>
+
+<main class="band view" id="vElenco" hidden>
+  <div class="vhead">
+    <div><h2 class="vt">Elenco</h2><p class="hint" style="margin:0">As 10 cartas do mix. Ordene por atributo ou filtre por função.</p></div>
+    <div class="filters">
+      <label class="hint" style="margin:0;display:flex;gap:8px;align-items:center">Ordenar
+        <select id="eSort"><option value="ovr">OVR</option><option value="0">Mira</option><option value="1">Utilitária</option><option value="2">Clutch</option><option value="3">Entry</option><option value="4">Leitura (IQ)</option><option value="5">Comunicação</option><option value="name">Nome</option></select></label>
+    </div>
+  </div>
+  <div class="chips" id="eRoles"></div>
+  <div class="egrid" id="eGrid"></div>
+  <div class="card legend">
+    <h3>Atributos</h3>
+    <dl><dt>MIR</dt><dd>Mira: duelo e precisão</dd><dt>UTL</dt><dd>Utilitária: smokes, flashes, molotovs</dd><dt>CLU</dt><dd>Clutch: 1vX e frieza</dd><dt>ENT</dt><dd>Entry: abrir bomb, primeira kill</dd><dt>IQ</dt><dd>Leitura de jogo: posição, rotação, timing</dd><dt>COM</dt><dd>Comunicação: call e informação</dd></dl>
+    <p class="hint">Cartas <b style="color:var(--t)">especiais</b> têm fundo escuro com brilho. As demais seguem o OVR: ouro (85+), prata (75+) e bronze.</p>
+  </div>
+</main>
+
+<main class="band view" id="vRegras" hidden>
+  <h2 class="vt">Como funciona</h2>
+  <ol class="rules">
+    <li class="card"><b>Sala e links</b><p>O anfitrião cria a sala e copia os 10 links. Cada jogador abre o <em>seu</em> link: é ele que libera os botões quando você for capitão.</p></li>
+    <li class="card"><b>Sorteio dos capitães</b><p>Só libera com os 10 conectados pelos próprios links. Todos podem cair como capitão, inclusive o anfitrião.</p></li>
+    <li class="card"><b>Primeira escolha</b><p>Uma moeda decide qual capitão escolhe jogador primeiro.</p></li>
+    <li class="card"><b>Draft</b><p>Os capitães alternam 1 a 1 até fechar 5 de cada lado. Só o capitão da vez consegue clicar; o resto assiste ao vivo. O OVR médio de cada time aparece no topo.</p></li>
+    <li class="card"><b>Voteban MD3</b><p>Começa quem escolheu jogador por segundo (X). Pool: Ancient, Anubis, Cache, Dust II, Inferno, Mirage e Nuke.</p>
+      <div class="seq"><span>X bane</span><span>Y bane</span><span class="pk">X escolhe mapa 1</span><span>Y escolhe lado</span><span class="pk">Y escolhe mapa 2</span><span>X escolhe lado</span><span>X bane</span><span>Y bane</span><span class="pk">Sobra: decisivo, faca</span></div></li>
+  </ol>
+  <div class="card"><h3>Imprevistos</h3>
+    <ul class="plain"><li><b>Capitão caiu?</b> O anfitrião pode agir por ele enquanto estiver offline.</li>
+    <li><b>Anfitrião recarregou?</b> A sala volta com o mesmo código e o mesmo estado; os outros reconectam sozinhos.</li>
+    <li><b>Errou um pick ou ban?</b> O anfitrião tem “Desfazer”.</li>
+    <li><b>Modo teste</b>: o anfitrião sorteia sem todo mundo e age por qualquer capitão. Todos veem o aviso no topo.</li></ul>
+  </div>
+</main>
+
 <footer>Fotos e ícones dos mapas: Valve, via MurkyYT/cs2-map-icons.</footer>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -422,9 +508,36 @@ function show(n) {
   $('lobby').hidden = n !== 'lobby';
   for (let i = 0; i <= 5; i++) $('s' + i).hidden = i !== n;
   $('steps').hidden = n === 'lobby';
+  $('hero').classList.toggle('compact', n !== 'lobby');
+  $('navRoom').hidden = !code; $('navRoom').textContent = code;
   [...$('steps').children].forEach((s, i) => { s.className = i + 1 === n ? 'on' : i + 1 < n ? 'done' : ''; });
   document.querySelectorAll('.host').forEach(h => h.hidden = !isHost);
 }
+let view = 'draft', eRole = '';
+function setView(v) {
+  view = v;
+  $('vDraft').hidden = v !== 'draft'; $('vElenco').hidden = v !== 'elenco'; $('vRegras').hidden = v !== 'regras';
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'elenco') renderElenco();
+  window.scrollTo({top: 0});
+}
+document.querySelectorAll('.nav [data-v]').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+function renderElenco() {
+  const names = S ? S.names : DEF;
+  const roles = [...new Set(names.flatMap(n => { const c = cardOf(n); return c ? c.pos.split('/').map(x => x.trim()) : []; }))];
+  $('eRoles').innerHTML = ['', ...roles].map(r => `<button data-r="${esc(r)}" class="${r === eRole ? 'on' : ''}">${r ? esc(r) : 'Todos'}</button>`).join('');
+  const k = $('eSort').value;
+  const val = n => { const c = cardOf(n); if (!c) return -1; return k === 'ovr' ? ovrOf(n) : c.st[+k]; };
+  const list = names.filter(n => !eRole || (cardOf(n) && cardOf(n).pos.split('/').map(x => x.trim()).includes(eRole)))
+    .sort((a, b) => k === 'name' ? a.localeCompare(b) : val(b) - val(a));
+  $('eGrid').innerHTML = list.map(n => {
+    const i = names.indexOf(n);
+    const dot = S ? `<span class="dot${isOnline(i) ? ' on' : ''}"></span>` : '';
+    return `<div class="ecard">${fcard(n)}<span class="rname">${dot}${esc(n)}</span></div>`;
+  }).join('') || '<p class="hint">Ninguém com essa função.</p>';
+}
+$('eSort').onchange = renderElenco;
+$('eRoles').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { eRole = b.dataset.r; renderElenco(); } });
 function setLive(on, txt) { $('live').className = 'live' + (on ? ' on' : ''); $('liveTxt').textContent = txt; }
 function waiting(title, msg) { show(0); $('waitTitle').textContent = title; $('waitMsg').textContent = msg || ''; }
 function note(txt) { $('note').hidden = !txt; $('note').textContent = txt || ''; }
@@ -513,6 +626,7 @@ function renderGate() {
   $('testChk').checked = S.test;
 }
 function render(s) {
+  if (view === 'elenco') renderElenco();
   $('testBadge').hidden = !s.test;
   renderGate();
   renderMe();
