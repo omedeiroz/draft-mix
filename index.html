@@ -77,6 +77,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .hint{color:var(--mute);font-size:14px;margin:10px 0 0}
 .names{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;margin:12px 0 0}
+select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.me{padding:12px 16px;border-radius:10px;margin-bottom:14px;font-weight:600;background:var(--panel);border:1px solid var(--line)}
+.me.capA{background:var(--ct);color:#fff;border-color:var(--ct)}.me.capB{background:var(--t);color:#16120a;border-color:var(--t)}
+.lrow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.lrow code{font-size:13px;overflow-wrap:anywhere;color:var(--mute)}
+.lrow b{overflow-wrap:anywhere}
+@media(max-width:600px){.lrow{grid-template-columns:minmax(0,1fr) auto}.lrow code{grid-column:1/-1;grid-row:2}}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-right:8px;vertical-align:middle}
+.dot.on{background:#2fb36b}
+.chip .dot{margin-right:6px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.coin.spin,.live.on i,.slot.new{animation:none}.chip{transition:none}}
 </style>
@@ -84,28 +94,36 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <body>
 <header class="band">
   <div class="top"><h1>Draft do mix 5x5</h1><span class="live" id="live"><i></i><span id="liveTxt">Offline</span></span></div>
-  <p class="sub">O anfitrião cria a sala e manda o link. Todo mundo acompanha o sorteio e os picks ao vivo.</p>
+  <p class="sub">O anfitrião cria a sala e manda um link para cada jogador. Os capitães sorteados escolhem pelo próprio link; o resto assiste ao vivo.</p>
   <div class="steps" id="steps"><span>1 · Jogadores</span><span>2 · Capitães</span><span>3 · Primeira escolha</span><span>4 · Draft</span></div>
 </header>
 
 <main class="band" style="padding-top:12px">
   <div class="share" id="share" hidden>
     <span>Sala <span class="code" id="codeTxt"></span></span>
-    <code id="linkTxt"></code>
-    <button id="copyLink">Copiar link</button>
-    <span class="hint" id="viewers" style="margin:0"></span>
+    <span class="hint" id="viewers" style="margin:0;flex:1 1 200px"></span>
+    <label class="hint" style="margin:0;display:flex;gap:8px;align-items:center">Você é
+      <select id="meSel"></select></label>
+    <button id="toggleLinks">Links dos jogadores</button>
   </div>
+  <section class="card" id="links" hidden style="margin-bottom:14px">
+    <h2>Links dos jogadores</h2>
+    <p class="hint" style="margin-top:0">Cada um recebe o seu link. Quem cair como capitão escolhe pelo próprio link; os outros assistem.</p>
+    <div id="linkList"></div>
+    <div class="row"><button class="go" id="copyAll">Copiar todos os links</button><span class="hint" id="copiedAll" style="margin:0"></span></div>
+  </section>
+  <div class="me" id="meBox" hidden></div>
   <p class="note" id="note" hidden></p>
 
   <section id="lobby" class="lobby">
     <div class="card">
       <h2>Criar sala</h2>
-      <p class="hint" style="margin-top:0">Você vira o anfitrião: faz os sorteios e marca os picks. Deixe esta aba aberta até o draft acabar.</p>
+      <p class="hint" style="margin-top:0">Você vira o anfitrião: faz os sorteios e gera os 10 links. Deixe esta aba aberta até o draft acabar.</p>
       <div class="row"><button class="go" id="create">Criar sala</button></div>
     </div>
     <div class="card">
       <h2>Entrar numa sala</h2>
-      <label class="f"><input id="joinCode" placeholder="Código da sala" autocomplete="off" maxlength="8" style="text-transform:uppercase"></label>
+      <label class="f"><input id="joinCode" placeholder="Código (ex.: 9KFB3-A7Q)" autocomplete="off" maxlength="12" style="text-transform:uppercase"></label>
       <p class="err" id="joinErr"></p>
       <div class="row" style="margin-top:6px"><button class="go" id="join">Entrar</button></div>
     </div>
@@ -118,7 +136,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
     <div id="edit">
       <div class="grid" id="fields"></div>
       <p class="err" id="err1"></p>
-      <div class="row"><button class="go" id="toCaps">Sortear capitães</button></div>
+      <div class="row"><button class="go" id="toCaps">Sortear capitães</button><button id="saveNames">Salvar nomes e ver links</button></div>
     </div>
     <div id="wait" hidden>
       <div class="names" id="wnames"></div>
@@ -178,14 +196,20 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DEF = ['Arthur','Eric','Ricardo','Gb','Pepao','Goat','Kayky','Rena','Vinicin','Tony'];
 const PREFIX = 'cs2mix-omedeiroz-';
 const HOST_KEY = 'draftmix-host';
+const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const randCode = n => Array.from({length: n}, () => ALPHA[rnd(ALPHA.length)]).join('');
 
-let isHost = false, code = '', peer = null, conns = new Set(), conn = null;
+let isHost = false, code = '', peer = null, conn = null;
+let toks = [], me = 0;              // anfitrião: tokens dos 10 jogadores e quem ele é
+const conns = new Map();            // anfitrião: conexão -> índice do jogador (-1 = sem link pessoal)
+let myIdx = -1;                     // jogador: quem eu sou
 let S = null, firstState = true, seenRoll = null, seenCoin = null, chain = Promise.resolve(), lastPicks = 0;
 
 const store = {
   get() { try { return JSON.parse(sessionStorage.getItem(HOST_KEY) || 'null'); } catch (e) { return null; } },
   set(v) { try { sessionStorage.setItem(HOST_KEY, JSON.stringify(v)); } catch (e) {} }
 };
+const persist = () => isHost && store.set({code, state: S, toks, me});
 
 $('fields').innerHTML = DEF.map((n, i) =>
   `<label class="f"><b>${i + 1}</b><input id="p${i}" autocomplete="off" maxlength="24"></label>`).join('');
@@ -212,25 +236,49 @@ function note(txt) { $('note').hidden = !txt; $('note').textContent = txt || '';
 const turnOf = (s, i) => (i % 2 === 0) === (s.first === 'A') ? 'A' : 'B';
 const capOf = (s, side) => side === 'A' ? s.capA : s.capB;
 const teamOf = (s, side) => [capOf(s, side), ...(s.picks || []).filter(p => p.s === side).map(p => p.n)];
+const myName = () => !S ? '' : isHost ? S.names[me] : (myIdx >= 0 ? S.names[myIdx] : '');
+const isOnline = i => S && S.online ? !!S.online[i] : false;
 
-/* ---------- validação do estado recebido ---------- */
+/* ---------- validação do estado ---------- */
 function clean(s) {
   if (!s || typeof s !== 'object') return null;
   const str = v => typeof v === 'string' ? v.slice(0, 24) : '';
-  const names = Array.isArray(s.names) ? s.names.slice(0, 10).map(str) : DEF;
+  const names = Array.isArray(s.names) ? s.names.slice(0, 10).map(str) : DEF.slice();
   if (names.length !== 10) return null;
   const phase = ['setup', 'caps', 'coin', 'draft'].includes(s.phase) ? s.phase : 'setup';
   const picks = Array.isArray(s.picks) ? s.picks.slice(0, 8).map(p => ({n: str(p && p.n), s: p && p.s === 'B' ? 'B' : 'A'})) : [];
+  const online = Array.isArray(s.online) ? s.online.slice(0, 10).map(Boolean) : [];
   return {phase, names, capA: str(s.capA), capB: str(s.capB), first: s.first === 'B' ? 'B' : 'A',
-    rollId: str(s.rollId), coinId: str(s.coinId), picks};
+    rollId: str(s.rollId), coinId: str(s.coinId), picks, online};
+}
+
+/* ---------- quem sou eu ---------- */
+function renderMe() {
+  const box = $('meBox');
+  const name = myName();
+  if (!S || !name) {
+    box.hidden = isHost || !S;
+    box.className = 'me';
+    box.textContent = 'Você está assistindo sem link pessoal. Peça o seu link ao anfitrião para poder escolher se cair como capitão.';
+    return;
+  }
+  box.hidden = false;
+  const side = S.phase !== 'setup' && name === S.capA ? 'A' : S.phase !== 'setup' && name === S.capB ? 'B' : '';
+  box.className = 'me' + (side ? ' cap' + side : '');
+  if (!side) { box.textContent = `Você é ${name}.` + (S.phase === 'setup' ? '' : ' Assistindo o draft.'); return; }
+  const done = S.picks.length >= 8;
+  const now = S.phase === 'draft' && !done && turnOf(S, S.picks.length) === side;
+  box.textContent = `Você é ${name}, capitão. ` + (S.phase !== 'draft' ? 'Prepare-se para escolher.' : done ? 'Time fechado!' : now ? 'Sua vez: escolha um jogador.' : 'Aguarde o outro capitão.');
 }
 
 /* ---------- render ---------- */
 function render(s) {
+  renderMe();
+  if (isHost) renderLinks();
   if (s.phase === 'setup') {
     show(1);
     $('edit').hidden = !isHost; $('wait').hidden = isHost;
-    $('wnames').innerHTML = s.names.map(n => `<span class="chip">${esc(n)}</span>`).join('');
+    $('wnames').innerHTML = s.names.map((n, i) => `<span class="chip"><span class="dot${isOnline(i) ? ' on' : ''}"></span>${esc(n)}</span>`).join('');
     return;
   }
   if (s.phase === 'caps') { show(2); drawReel(s); capText(s); }
@@ -291,6 +339,15 @@ async function animateCoin(s) {
   coinFinal(s); lockHost(false);
 }
 
+/* Quem pode clicar no pick agora: o capitão da vez, pelo próprio link.
+   O anfitrião também pode, se o capitão da vez estiver offline. */
+function canPick(s) {
+  if (s.picks.length >= 8) return false;
+  const cap = capOf(s, turnOf(s, s.picks.length));
+  if (myName() === cap) return true;
+  return isHost && !isOnline(s.names.indexOf(cap));
+}
+
 function renderDraft(s) {
   const picks = s.picks;
   const done = picks.length >= 8;
@@ -308,16 +365,24 @@ function renderDraft(s) {
     el.innerHTML = h;
   }
   const t = $('turn');
+  const can = canPick(s);
   if (done) { t.className = 'turnbar end'; t.textContent = 'Times fechados. GLHF!'; }
   else {
     const side = turnOf(s, picks.length);
     t.className = 'turnbar ' + side;
-    t.textContent = `Vez de ${capOf(s, side)} · pick ${picks.length + 1} de 8`;
+    t.textContent = can && myName() === capOf(s, side) ? `Sua vez · pick ${picks.length + 1} de 8` : `Vez de ${capOf(s, side)} · pick ${picks.length + 1} de 8`;
   }
   const taken = new Set(picks.map(p => p.n));
   $('pgrid').innerHTML = s.names.filter(n => n !== s.capA && n !== s.capB && !taken.has(n))
-    .map(n => `<button class="pick" data-n="${esc(n)}"${isHost ? '' : ' disabled'}>${esc(n)}</button>`).join('');
-  $('pickHint').textContent = done ? '' : isHost ? 'Clique no jogador que o capitão da vez escolheu.' : 'O pick aparece aqui assim que o anfitrião marcar.';
+    .map(n => `<button class="pick" data-n="${esc(n)}"${can ? '' : ' disabled'}>${esc(n)}</button>`).join('');
+  let hint = '';
+  if (!done) {
+    const cap = capOf(s, turnOf(s, picks.length));
+    if (can && myName() === cap) hint = 'Clique no jogador que você quer no seu time.';
+    else if (can) hint = `${cap} está offline: você pode marcar o pick por ele.`;
+    else hint = `Aguardando ${cap} escolher.`;
+  }
+  $('pickHint').textContent = hint;
   $('undo').disabled = !picks.length;
   $('final').hidden = !done;
   if (done) {
@@ -338,28 +403,63 @@ function onState(s) {
 }
 
 /* ---------- anfitrião ---------- */
-function broadcast() { for (const c of conns) if (c.open) c.send({t: 'state', s: S}); }
+const baseUrl = () => location.href.split('#')[0];
+const linkOf = i => `${baseUrl()}#${code}-${toks[i]}`;
+function online() {
+  const ids = new Set([...conns.entries()].filter(([c]) => c.open).map(([, i]) => i));
+  return DEF.map((_, i) => i === me || ids.has(i));
+}
+function broadcast() { for (const c of conns.keys()) if (c.open) c.send({t: 'state', s: S}); }
 function setState(next) {
-  const s = clean(next);
-  store.set({code, state: s});
-  onState(s);
-  broadcast();
+  const s = clean({...next, online: online()});
+  onState(s); persist(); broadcast();
 }
-function viewersTxt() { const n = [...conns].filter(c => c.open).length; $('viewers').textContent = n === 1 ? '1 pessoa assistindo' : `${n} pessoas assistindo`; }
-
-function newCode() {
-  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  return Array.from({length: 5}, () => A[rnd(A.length)]).join('');
+function refreshOnline() {
+  if (!S) return;
+  const s = clean({...S, online: online()});
+  S = s; persist(); broadcast(); viewersTxt();
+  if (S.phase === 'draft' || S.phase === 'setup') render(S); else { renderMe(); renderLinks(); }
 }
+function viewersTxt() {
+  const on = online().filter(Boolean).length;
+  const extra = [...conns.entries()].filter(([c, i]) => c.open && i < 0).length;
+  $('viewers').textContent = `${on} de 10 jogadores conectados` + (extra ? ` · ${extra} sem link pessoal` : '');
+}
+function renderLinks() {
+  if (!S) return;
+  const on = online();
+  $('linkList').innerHTML = S.names.map((n, i) =>
+    `<div class="lrow"><b><span class="dot${on[i] ? ' on' : ''}"></span>${esc(n)}${i === me ? ' (você)' : ''}</b><code>${esc(linkOf(i))}</code><button data-i="${i}">Copiar</button></div>`).join('');
+  const sel = $('meSel');
+  const opts = S.names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+  if (sel.dataset.o !== opts) { sel.innerHTML = opts; sel.dataset.o = opts; }
+  sel.value = String(me);
+}
+async function copyText(txt, btn, okTxt) {
+  const old = btn.textContent;
+  try { await navigator.clipboard.writeText(txt); btn.textContent = okTxt || 'Copiado!'; }
+  catch (e) { btn.textContent = 'Selecione e copie'; }
+  setTimeout(() => btn.textContent = old, 1800);
+}
+$('linkList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  copyText(`${S.names[+b.dataset.i]}, seu link do draft: ${linkOf(+b.dataset.i)}`, b);
+});
+$('copyAll').onclick = () => copyText('Draft do mix 5x5. Cada um abre o SEU link:\n' +
+  S.names.map((n, i) => `${n}: ${linkOf(i)}`).join('\n'), $('copyAll'), 'Copiado! Cole no grupo');
+$('toggleLinks').onclick = () => { $('links').hidden = !$('links').hidden; };
+$('meSel').onchange = e => { me = +e.target.value; refreshOnline(); };
 
-function startHost(c, state) {
+function startHost(c, state, savedToks, savedMe) {
   isHost = true; code = c;
+  toks = Array.isArray(savedToks) && savedToks.length === 10 ? savedToks : [];
+  if (!toks.length) { const used = new Set(); while (toks.length < 10) { const t = randCode(3); if (!used.has(t)) { used.add(t); toks.push(t); } } }
+  me = Number.isInteger(savedMe) ? savedMe : 0;
   history.replaceState(null, '', '#' + code);
-  const link = location.href.split('#')[0] + '#' + code;
-  $('share').hidden = false; $('codeTxt').textContent = code; $('linkTxt').textContent = link;
-  viewersTxt();
-  store.set({code, state});
-  onState(state);
+  $('share').hidden = false; $('codeTxt').textContent = code;
+  if (state.phase === 'setup') { $('links').hidden = false; state.names.forEach((n, i) => $('p' + i).value = n); }
+  S = state; viewersTxt();
+  setState(state);
   setLive(false, 'Abrindo sala…');
   openHostPeer(0);
 }
@@ -368,9 +468,11 @@ function openHostPeer(tries) {
   peer = new Peer(PREFIX + code);
   peer.on('open', () => { setLive(true, 'Ao vivo'); note(''); });
   peer.on('connection', c => {
-    c.on('open', () => { conns.add(c); c.send({t: 'state', s: S}); viewersTxt(); });
-    c.on('close', () => { conns.delete(c); viewersTxt(); });
-    c.on('error', () => { conns.delete(c); viewersTxt(); });
+    conns.set(c, -1);
+    c.on('open', () => { c.send({t: 'state', s: S}); viewersTxt(); });
+    c.on('data', m => onClientMsg(c, m));
+    c.on('close', () => { conns.delete(c); refreshOnline(); });
+    c.on('error', () => { conns.delete(c); refreshOnline(); });
   });
   peer.on('disconnected', () => { setLive(false, 'Reconectando…'); setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 2000); });
   peer.on('error', e => {
@@ -384,45 +486,67 @@ function openHostPeer(tries) {
     }
   });
 }
-
-$('copyLink').onclick = async () => {
-  try { await navigator.clipboard.writeText($('linkTxt').textContent); $('copyLink').textContent = 'Copiado!'; }
-  catch (e) { $('copyLink').textContent = 'Selecione o link'; }
-  setTimeout(() => $('copyLink').textContent = 'Copiar link', 2000);
-};
+function onClientMsg(c, m) {
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'hello') {
+    const i = typeof m.tok === 'string' ? toks.indexOf(m.tok.toUpperCase()) : -1;
+    // um link por pessoa: se o mesmo link abrir de novo, a conexão antiga perde a identidade
+    if (i >= 0) for (const [oc, oi] of conns) if (oi === i && oc !== c) conns.set(oc, -1);
+    conns.set(c, i);
+    c.send({t: 'you', i, bad: typeof m.tok === 'string' && m.tok && i < 0});
+    refreshOnline();
+  }
+  if (m.t === 'pick' && S && S.phase === 'draft' && S.picks.length < 8) {
+    const i = conns.get(c);
+    const side = turnOf(S, S.picks.length);
+    if (i == null || i < 0 || S.names[i] !== capOf(S, side)) return;
+    const n = typeof m.n === 'string' ? m.n : '';
+    const taken = new Set(S.picks.map(p => p.n));
+    if (!S.names.includes(n) || n === S.capA || n === S.capB || taken.has(n)) return;
+    setState({...S, picks: [...S.picks, {n, s: side}]});
+  }
+}
 
 function rollCaps(names) {
   const a = rnd(10); let b = rnd(9); if (b >= a) b++;
   return {phase: 'caps', names, capA: names[a], capB: names[b], rollId: Date.now() + '-' + rnd(1e6), picks: []};
 }
-$('toCaps').onclick = () => {
+function readNames() {
   const list = DEF.map((_, i) => $('p' + i).value.trim());
-  if (list.some(n => !n)) { $('err1').textContent = 'Preencha os 10 nomes.'; return; }
-  if (new Set(list.map(n => n.toLowerCase())).size !== 10) { $('err1').textContent = 'Tem nome repetido. Diferencie (ex.: “Lucas” e “Lucas B”).'; return; }
+  if (list.some(n => !n)) { $('err1').textContent = 'Preencha os 10 nomes.'; return null; }
+  if (new Set(list.map(n => n.toLowerCase())).size !== 10) { $('err1').textContent = 'Tem nome repetido. Diferencie (ex.: “Lucas” e “Lucas B”).'; return null; }
   $('err1').textContent = '';
-  setState(rollCaps(list));
-};
+  return list;
+}
+$('saveNames').onclick = () => { const l = readNames(); if (l) { setState({phase: 'setup', names: l}); $('links').hidden = false; } };
+$('toCaps').onclick = () => { const l = readNames(); if (l) { $('links').hidden = true; setState(rollCaps(l)); } };
 $('reCaps').onclick = () => setState(rollCaps(S.names));
 $('back1').onclick = () => { S.names.forEach((n, i) => $('p' + i).value = n); setState({phase: 'setup', names: S.names}); };
 const flip = () => setState({...S, phase: 'coin', first: rnd(2) ? 'A' : 'B', coinId: Date.now() + '-' + rnd(1e6), picks: []});
 $('toCoin').onclick = flip; $('reCoin').onclick = flip;
 $('toDraft').onclick = () => setState({...S, phase: 'draft', picks: []});
-$('pgrid').addEventListener('click', e => {
-  const b = e.target.closest('.pick');
-  if (!b || !isHost || S.picks.length >= 8 || S.picks.some(p => p.n === b.dataset.n)) return;
-  setState({...S, picks: [...S.picks, {n: b.dataset.n, s: turnOf(S, S.picks.length)}]});
-});
 $('undo').onclick = () => setState({...S, picks: S.picks.slice(0, -1)});
 $('restart').onclick = () => { S.names.forEach((n, i) => $('p' + i).value = n); setState({phase: 'setup', names: S.names}); };
-$('copy').onclick = async () => {
-  try { await navigator.clipboard.writeText($('out').textContent); $('copied').textContent = 'Copiado!'; }
-  catch (e) { $('copied').textContent = 'Não deu para copiar; selecione o texto acima.'; }
-};
 
-/* ---------- espectador ---------- */
-function startViewer(c) {
-  isHost = false; code = c;
-  history.replaceState(null, '', '#' + code);
+$('pgrid').addEventListener('click', e => {
+  const b = e.target.closest('.pick');
+  if (!b || !S || !canPick(S)) return;
+  const n = b.dataset.n;
+  if (isHost) {
+    if (S.picks.some(p => p.n === n)) return;
+    setState({...S, picks: [...S.picks, {n, s: turnOf(S, S.picks.length)}]});
+  } else if (conn && conn.open) {
+    document.querySelectorAll('.pick').forEach(x => x.disabled = true);
+    conn.send({t: 'pick', n});
+  }
+});
+$('copy').onclick = () => copyText($('out').textContent, $('copy'));
+
+/* ---------- jogador / espectador ---------- */
+let myTok = '', retryT = null;
+function startViewer(c, tok) {
+  isHost = false; code = c; myTok = tok || '';
+  history.replaceState(null, '', '#' + code + (myTok ? '-' + myTok : ''));
   waiting('Entrando na sala ' + code + '…', 'Conectando ao anfitrião.');
   setLive(false, 'Conectando…');
   peer = new Peer();
@@ -431,42 +555,53 @@ function startViewer(c) {
   peer.on('error', e => {
     if (e.type === 'peer-unavailable') {
       setLive(false, 'Anfitrião offline');
-      if (!S) waiting('Sala ' + code + ' não encontrada', 'Confira o código ou peça para o anfitrião abrir a sala. Tentando de novo…');
+      if (!S) waiting('Sala ' + code + ' não encontrada', 'Confira o link ou peça para o anfitrião abrir a sala. Tentando de novo…');
       else note('Perdemos o anfitrião. Tentando reconectar…');
       retry(4000);
     }
   });
 }
-let retryT = null;
 function retry(ms) { clearTimeout(retryT); retryT = setTimeout(connectHost, ms); }
 function connectHost() {
   clearTimeout(retryT);
-  if (conn) { conn.removeAllListeners && conn.removeAllListeners(); }
-  if (conn) try { conn.close(); } catch (e) {}
+  if (conn) { try { conn.removeAllListeners && conn.removeAllListeners(); conn.close(); } catch (e) {} }
   conn = peer.connect(PREFIX + code, {reliable: true});
-  conn.on('open', () => { setLive(true, 'Ao vivo'); note('Você está assistindo. Os capitães falam o pick na call e o anfitrião marca.'); });
-  conn.on('data', m => { if (m && m.t === 'state') { const s = clean(m.s); if (s) onState(s); } });
+  conn.on('open', () => { setLive(true, 'Ao vivo'); note(''); conn.send({t: 'hello', tok: myTok}); });
+  conn.on('data', m => {
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'you') {
+      myIdx = Number.isInteger(m.i) && m.i >= 0 && m.i < 10 ? m.i : -1;
+      note(m.bad ? 'Esse link pessoal não vale mais (o anfitrião criou uma sala nova?). Você está só assistindo.' : '');
+      if (S) render(S);
+    }
+    if (m.t === 'state') { const s = clean(m.s); if (s) onState(s); }
+  });
   conn.on('close', () => { setLive(false, 'Reconectando…'); retry(3000); });
 }
 
+function parseCode(raw) {
+  const [c, t] = raw.toUpperCase().replace(/[^A-Z0-9-]/g, '').split('-');
+  return {c: c || '', t: t || ''};
+}
 $('join').onclick = () => {
-  const c = $('joinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const {c, t} = parseCode($('joinCode').value.trim());
   if (c.length < 4) { $('joinErr').textContent = 'Digite o código que o anfitrião mandou.'; return; }
-  startViewer(c);
+  startViewer(c, t);
 };
 $('joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('join').click(); });
-$('create').onclick = () => startHost(newCode(), clean({phase: 'setup', names: DEF}));
+$('create').onclick = () => startHost(randCode(5), clean({phase: 'setup', names: DEF}));
 
 /* ---------- início ---------- */
 if (typeof Peer === 'undefined') {
   waiting('Não foi possível carregar', 'A biblioteca de conexão não carregou. Recarregue a página.');
 } else {
-  const hash = location.hash.slice(1).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const {c, t} = parseCode(location.hash.slice(1));
   const saved = store.get();
-  if (saved && saved.code && (!hash || hash === saved.code)) startHost(saved.code, clean(saved.state) || clean({phase: 'setup', names: DEF}));
-  else if (hash) startViewer(hash);
+  if (saved && saved.code && !t && (!c || c === saved.code)) startHost(saved.code, clean(saved.state) || clean({phase: 'setup', names: DEF}), saved.toks, saved.me);
+  else if (c) startViewer(c, t);
   else show('lobby');
 }
+
 }
 </script>
 </body>
