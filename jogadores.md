@@ -65,7 +65,7 @@ Se deixar o **OVR** em branco, ele é calculado pela média dos 6 atributos.
 - ENT: 90
 - IQ: 91
 - COM: 94
-- OVR: 92
+- OVR: 91
 - Arma favorita: AK-47
 - Carta: normal
 
@@ -98,13 +98,13 @@ Se deixar o **OVR** em branco, ele é calculado pela média dos 6 atributos.
 ## Kayky
 - Nick na carta: Kayky
 - Função: AWP
-- MIR: 85
-- UTL: 86
-- CLU: 88
-- ENT: 87
-- IQ: 89
-- COM: 90
-- OVR: 88
+- MIR: 92
+- UTL: 85
+- CLU: 91
+- ENT: 88
+- IQ: 90
+- COM: 94
+- OVR: 90
 - Arma favorita: AWP
 - Carta: normal
 
