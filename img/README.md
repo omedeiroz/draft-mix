@@ -1,13 +1,7 @@
-# Fotos dos mapas
+# Imagens dos mapas
 
-Coloque aqui uma imagem por mapa, com estes nomes exatos (JPG, ~800×450):
+Screenshots (`<mapa>.jpg`, 800×450) e ícones (`<mapa>-icon.png`) do pool Active Duty, reduzidos a partir do repositório
+[MurkyYT/cs2-map-icons](https://github.com/MurkyYT/cs2-map-icons), que extrai os arquivos do próprio CS2.
+As imagens são da Valve.
 
-- ancient.jpg
-- anubis.jpg
-- cache.jpg
-- dust2.jpg
-- inferno.jpg
-- mirage.jpg
-- nuke.jpg
-
-Se faltar alguma, o card do mapa usa um degradê no lugar.
+Para trocar uma foto, substitua o arquivo mantendo o nome. Se faltar alguma, o card usa um degradê.

@@ -13,6 +13,6 @@ Draft ao vivo para mix 5x5 de CS2: sorteio dos capitães, sorteio de quem escolh
 
 O sorteio só libera com os 10 jogadores conectados pelos próprios links. Para testar sozinho, ative **Modo teste**: o anfitrião pode sortear sem todo mundo e agir por qualquer capitão.
 
-Fotos dos mapas: veja `img/README.md`.
+Fotos e ícones dos mapas: de [MurkyYT/cs2-map-icons](https://github.com/MurkyYT/cs2-map-icons), em `img/`.
 
 A aba do anfitrião precisa ficar aberta durante o draft. Se ele recarregar, a sala volta com o mesmo código e os mesmos links. Se um capitão cair, o anfitrião pode marcar o pick por ele.

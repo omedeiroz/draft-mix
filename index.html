@@ -90,6 +90,8 @@ select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radiu
 .chip .dot{margin-right:6px}
 .maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:4px}
 .map{position:relative;min-height:110px;border-radius:12px;padding:14px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;color:#fff;border:2px solid transparent;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.72)),var(--img) center/cover no-repeat,var(--g);overflow:hidden}
+.map .ico{position:absolute;top:10px;right:10px;width:44px;height:44px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.map.win .ico{width:60px;height:60px}
 .map b{font-family:"Saira Condensed";font-size:24px;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.4)}
 .map span{font-size:13px;font-weight:600;opacity:.95}
 .map:hover:not(:disabled){border-color:var(--ink)}
@@ -466,7 +468,7 @@ function renderVeto(s) {
     t.textContent = `${who} · ${what}`;
   }
   const sideOf = (team, v) => `${esc(capOf(s, team))} começa de ${v}`;
-  const card = (x, extra, label) => `<button class="map${extra}${x.m === fresh ? ' new' : ''}" data-m="${esc(x.m)}" style="--g:${x.g};--img:url('img/${x.f}.jpg')"${extra.includes('open') ? '' : ' disabled'}><b>${esc(x.m)}</b><span>${label}</span></button>`;
+  const card = (x, extra, label) => `<button class="map${extra}${x.m === fresh ? ' new' : ''}" data-m="${esc(x.m)}" style="--g:${x.g};--img:url('img/${x.f}.jpg')"${extra.includes('open') ? '' : ' disabled'}><img class="ico" src="img/${x.f}-icon.png" alt="" onerror="this.remove()"><b>${esc(x.m)}</b><span>${label}</span></button>`;
   const picked = ser.map(x => x.m);
   let html = ser.map((x, i) => {
     const g = MAPS.find(y => y.m === x.m);
